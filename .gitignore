@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.DS_Store
+server/db/votes.db
+server/db/votes.db-wal
+server/db/votes.db-shm
+*.log

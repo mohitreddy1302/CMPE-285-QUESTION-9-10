@@ -1,0 +1,23 @@
+{
+  "name": "swipe-vote",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "setup": "npm install && npm install --prefix server && npm install --prefix client",
+    "seed": "node server/seed.js",
+    "reset": "node server/reset-votes.js",
+    "refresh-posters": "node server/refresh-posters.js",
+    "update-posters": "node server/update-posters.js",
+    "build-poster-urls": "node server/build-poster-tmdb-urls.js",
+    "server": "node server/index.js",
+    "client": "npm run dev --prefix client",
+    "dev": "concurrently -k \"npm run server\" \"npm run client\"",
+    "build": "npm run build --prefix client",
+    "test:api": "node server/test-api.js",
+    "test:http": "node server/test-http.js",
+    "test": "npm run test:api && npm run test:http"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
