@@ -51,4 +51,4 @@ Fast, correct **backend** scaffolding: validation, upserts, and aggregated `GET 
 
 ## One thing AI did worse than expected
 
-**Sloppy JSX** during UI passes (`<motion>` instead of `<motion>`) caused extra fix cycles. Large files like `SwipeView.jsx` need careful review after AI edits.
+**Sloppy JSX** during UI passes (`<motion>` instead of `<div>`) caused extra fix cycles. Large files like `SwipeView.jsx` need careful review after AI edits.
