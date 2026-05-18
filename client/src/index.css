@@ -1,0 +1,295 @@
+@import 'tailwindcss';
+
+:root {
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --surface-raised: #1c1c1c;
+  --border: #2a2a2a;
+  --border-subtle: #1f1f1f;
+  --text: #f9fafb;
+  --muted: #9ca3af;
+  --muted-dim: #6b7280;
+  --yes: #22c55e;
+  --yes-dim: #15803d;
+  --no: #ef4444;
+  --no-dim: #b91c1c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family:
+    'SF Pro Text',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  background: #050505;
+  background-image:
+    radial-gradient(ellipse 100% 60% at 50% -20%, rgba(34, 197, 94, 0.18), transparent 50%),
+    radial-gradient(ellipse 60% 40% at 0% 100%, rgba(239, 68, 68, 0.08), transparent),
+    radial-gradient(ellipse 50% 40% at 100% 90%, rgba(59, 130, 246, 0.1), transparent);
+  color: var(--text);
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Phone shell */
+.app-shell {
+  background: linear-gradient(180deg, #0f0f0f 0%, #0a0a0a 100%);
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.5),
+    0 25px 80px rgba(0, 0, 0, 0.65),
+    0 0 120px rgba(34, 197, 94, 0.06);
+}
+
+.tinder-card-root {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+
+.card-stack-behind {
+  transition:
+    transform 0.38s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    opacity 0.32s ease,
+    filter 0.32s ease;
+  filter: brightness(0.72) saturate(0.85);
+}
+
+.card-stack-top-enter {
+  animation: card-stack-enter 0.38s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-stack-behind,
+  .card-stack-top-enter,
+  .skeleton-shimmer,
+  .panel-card-interactive {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@keyframes card-stack-enter {
+  from {
+    opacity: 0.85;
+    transform: scale(0.97) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #1a1a1a 0%,
+    #252525 45%,
+    #1a1a1a 90%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.scroll-panel {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.scroll-panel::-webkit-scrollbar {
+  width: 4px;
+}
+
+.scroll-panel::-webkit-scrollbar-thumb {
+  background: #3a3a3a;
+  border-radius: 4px;
+}
+
+.panel-card {
+  background: linear-gradient(145deg, #181818 0%, #121212 100%);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+}
+
+.panel-card-interactive {
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.panel-card-interactive:active {
+  transform: scale(0.99);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.btn-vote {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  transition: transform 0.15s ease;
+}
+
+.btn-vote:active {
+  transform: scale(0.94);
+}
+
+.btn-vote-ring {
+  width: 4rem;
+  height: 4rem;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: white;
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
+}
+
+.btn-vote-no .btn-vote-ring {
+  background: linear-gradient(145deg, #f87171 0%, #ef4444 50%, #dc2626 100%);
+  box-shadow:
+    0 8px 28px rgba(239, 68, 68, 0.45),
+    0 0 0 4px rgba(239, 68, 68, 0.15);
+}
+
+.btn-vote-yes .btn-vote-ring {
+  background: linear-gradient(145deg, #4ade80 0%, #22c55e 50%, #16a34a 100%);
+  box-shadow:
+    0 8px 28px rgba(34, 197, 94, 0.45),
+    0 0 0 4px rgba(34, 197, 94, 0.15);
+}
+
+.btn-primary {
+  min-height: 48px;
+  padding: 0.75rem 1.75rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  background: linear-gradient(145deg, #4ade80 0%, #22c55e 45%, #16a34a 100%);
+  color: #052e16;
+  box-shadow: 0 8px 32px rgba(34, 197, 94, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-primary:active {
+  transform: scale(0.97);
+}
+
+.btn-ghost {
+  min-height: 40px;
+  padding: 0 1rem;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.btn-ghost:hover {
+  color: var(--text);
+  border-color: #404040;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2rem 1.5rem;
+  border-radius: 1.25rem;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.04) 0%, transparent 70%);
+  border: 1px dashed var(--border);
+}
+
+.rank-badge {
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 9999px;
+  font-size: 0.625rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  background: #1a1a1a;
+  color: var(--muted);
+}
+
+.rank-badge-gold {
+  background: linear-gradient(145deg, #fcd34d, #d97706);
+  color: #1c1917;
+  border-color: #fbbf24;
+  box-shadow: 0 2px 8px rgba(251, 191, 36, 0.35);
+}
+
+.rank-badge-silver {
+  background: linear-gradient(145deg, #e5e7eb, #9ca3af);
+  color: #1f2937;
+  border-color: #d1d5db;
+}
+
+.rank-badge-bronze {
+  background: linear-gradient(145deg, #fdba74, #c2410c);
+  color: #1c1917;
+  border-color: #ea580c;
+}
+
+.stat-card-yes {
+  background: linear-gradient(145deg, rgba(34, 197, 94, 0.12) 0%, #141414 100%);
+  border-color: rgba(34, 197, 94, 0.25);
+}
+
+.stat-card-no {
+  background: linear-gradient(145deg, rgba(239, 68, 68, 0.12) 0%, #141414 100%);
+  border-color: rgba(239, 68, 68, 0.25);
+}
