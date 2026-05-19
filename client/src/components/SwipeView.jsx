@@ -223,13 +223,15 @@ export default function SwipeView({ onGoToResults, onSessionRestart }) {
     [items, submitVote, startDragTracking]
   );
 
-  const visible = items.slice(currentIndex, currentIndex + 3);
+  const visible = items.slice(currentIndex, currentIndex + 2);
   const topItem = visible[visible.length - 1];
 
   if (loading) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center px-4 pb-4">
-        <SkeletonCard />
+      <div className="swipe-view px-4 pt-2 pb-2">
+        <div className="swipe-card-area">
+          <SkeletonCard />
+        </div>
       </div>
     );
   }
@@ -309,8 +311,8 @@ export default function SwipeView({ onGoToResults, onSessionRestart }) {
   }
 
   return (
-    <div className="flex-1 flex flex-col items-center px-4 pt-3 pb-3 min-h-0">
-      <div className="w-full flex items-center justify-between gap-2 mb-2.5 px-0.5">
+    <div className="swipe-view px-4 pt-2 pb-1">
+      <div className="shrink-0 flex items-center justify-between gap-2 mb-1.5">
         <p className="text-[11px] text-[#6b7280] text-center flex-1">
           Drag the card or tap ✗ / ✓
         </p>
@@ -318,7 +320,7 @@ export default function SwipeView({ onGoToResults, onSessionRestart }) {
       </div>
       {voteError && (
         <p
-          className="w-full max-w-[390px] mb-2 px-3 py-2 rounded-lg bg-[#ef4444]/10 border border-[#ef4444]/30 text-[#fca5a5] text-xs text-center"
+          className="shrink-0 w-full mb-1.5 px-3 py-2 rounded-lg bg-[#ef4444]/10 border border-[#ef4444]/30 text-[#fca5a5] text-xs text-center"
           role="alert"
         >
           {voteError}
@@ -326,7 +328,7 @@ export default function SwipeView({ onGoToResults, onSessionRestart }) {
       )}
       <div
         ref={stackRef}
-        className="relative w-full max-w-[390px] h-[min(calc(100dvh-268px),600px)] shrink-0"
+        className="swipe-card-area"
         onPointerDown={startDragTracking}
         onPointerUp={stopDragTracking}
         onPointerLeave={stopDragTracking}
@@ -335,8 +337,8 @@ export default function SwipeView({ onGoToResults, onSessionRestart }) {
         {visible.map((item, stackIndex) => {
           const isTop = item.id === topItem?.id;
           const depth = visible.length - 1 - stackIndex;
-          const scale = 1 - depth * 0.05;
-          const translateY = depth * 14;
+          const scale = 1 - depth * 0.04;
+          const translateY = depth * 10;
 
           if (!isTop) {
             return (
@@ -346,10 +348,10 @@ export default function SwipeView({ onGoToResults, onSessionRestart }) {
                 style={{
                   zIndex: stackIndex,
                   transform: `scale(${scale}) translateY(${translateY}px)`,
-                  opacity: 0.92 - depth * 0.08,
+                  opacity: 0.5 - depth * 0.08,
                 }}
               >
-                <MovieCard item={item} />
+                <MovieCard item={item} isTop={false} />
               </div>
             );
           }
@@ -372,64 +374,48 @@ export default function SwipeView({ onGoToResults, onSessionRestart }) {
                   topEnterToken > 0 ? 'card-stack-top-enter' : ''
                 }`}
               >
-                <MovieCard item={item} dragX={dragX} />
+                <MovieCard item={item} dragX={dragX} isTop />
               </div>
             </TinderCard>
           );
         })}
 
-        <div
-          className="pointer-events-none absolute inset-0 flex items-center justify-between px-3 z-30"
-          style={{ opacity: Math.min(Math.abs(dragX) / 90, 0.85) }}
-          aria-hidden
-        >
-          <span
-            className="text-[#ef4444] font-black text-lg tracking-widest drop-shadow-lg transition-opacity duration-75"
-            style={{ opacity: dragX < -15 ? 1 : 0 }}
+      </div>
+
+      <div className="swipe-actions">
+        <div className="flex items-center justify-center gap-10 relative z-10">
+          <button
+            type="button"
+            aria-label="Vote no"
+            onClick={() => swipe('left')}
+            className="btn-vote btn-vote-no"
+            style={{ transform: dragX < -30 ? 'scale(1.06)' : undefined }}
           >
-            NO
-          </span>
-          <span
-            className="text-[#22c55e] font-black text-lg tracking-widest drop-shadow-lg transition-opacity duration-75"
-            style={{ opacity: dragX > 15 ? 1 : 0 }}
+            <span className="btn-vote-ring">✗</span>
+            <span className="text-[11px] font-semibold text-[#f87171] uppercase tracking-wide">
+              Skip
+            </span>
+          </button>
+          <button
+            type="button"
+            aria-label="Vote yes"
+            onClick={() => swipe('right')}
+            className="btn-vote btn-vote-yes"
+            style={{ transform: dragX > 30 ? 'scale(1.06)' : undefined }}
           >
-            YES
-          </span>
+            <span className="btn-vote-ring">✓</span>
+            <span className="text-[11px] font-semibold text-[#4ade80] uppercase tracking-wide">
+              Yes
+            </span>
+          </button>
         </div>
-      </div>
 
-      <div className="flex items-center justify-center gap-12 mt-5 shrink-0 relative z-10">
-        <button
-          type="button"
-          aria-label="Vote no"
-          onClick={() => swipe('left')}
-          className="btn-vote btn-vote-no"
-          style={{ transform: dragX < -30 ? 'scale(1.06)' : undefined }}
-        >
-          <span className="btn-vote-ring">✗</span>
-          <span className="text-[11px] font-semibold text-[#f87171] uppercase tracking-wide">
-            Skip
-          </span>
-        </button>
-        <button
-          type="button"
-          aria-label="Vote yes"
-          onClick={() => swipe('right')}
-          className="btn-vote btn-vote-yes"
-          style={{ transform: dragX > 30 ? 'scale(1.06)' : undefined }}
-        >
-          <span className="btn-vote-ring">✓</span>
-          <span className="text-[11px] font-semibold text-[#4ade80] uppercase tracking-wide">
-            Yes
-          </span>
-        </button>
+        <ProgressBar
+          current={voteProgress.done + currentIndex}
+          total={voteProgress.total}
+          className="mt-2 mx-auto"
+        />
       </div>
-
-      <ProgressBar
-        current={voteProgress.done + currentIndex}
-        total={voteProgress.total}
-        className="mt-4"
-      />
     </div>
   );
 }

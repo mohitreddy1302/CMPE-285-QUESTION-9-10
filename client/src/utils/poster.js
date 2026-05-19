@@ -9,10 +9,16 @@ export const GENRE_COLORS = {
   Animation: 'ff6f00',
 };
 
+/** Prefer sharper TMDB sizes for the display context. */
+export function enhancePosterUrl(url, size = 'card') {
+  if (!url || !url.includes('image.tmdb.org')) return url;
+  const target = size === 'list' ? 'w342' : 'w780';
+  return url.replace(/\/t\/p\/w\d+\//, `/t/p/${target}/`);
+}
+
 export function getPosterUrl(title, genre, width = 400, height = 600) {
   const hex = GENRE_COLORS[genre] || '333333';
-  const label =
-    title.length > 28 ? `${title.slice(0, 25)}…` : title;
+  const label = title.length > 28 ? `${title.slice(0, 25)}…` : title;
   const text = encodeURIComponent(label);
   return `https://placehold.co/${width}x${height}/${hex}/ffffff/png?text=${text}&font=montserrat`;
 }
@@ -29,9 +35,9 @@ export function isUsablePosterUrl(url) {
   );
 }
 
-export function resolvePosterUrl(item, width = 400, height = 600) {
+export function resolvePosterUrl(item, width = 400, height = 600, size = 'card') {
   const url = item?.image_url || '';
-  if (isUsablePosterUrl(url)) return url;
+  if (isUsablePosterUrl(url)) return enhancePosterUrl(url, size);
   return getPosterUrl(item.title, item.genre, width, height);
 }
 

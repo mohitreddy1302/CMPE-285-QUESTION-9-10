@@ -14,6 +14,11 @@ function normalize(row) {
   };
 }
 
+/** |yes − no|; smaller = closer to a 50/50 split (assignment spec). */
+function divisiveness(row) {
+  return Math.abs(row.yes_count - row.no_count);
+}
+
 function sortResults(data, sortBy) {
   const copy = data.map(normalize);
 
@@ -21,12 +26,11 @@ function sortResults(data, sortBy) {
     case 'divisive': {
       const voted = copy.filter((r) => r.total > 0);
       return voted.sort((a, b) => {
-        const aPct = a.yes_count / a.total;
-        const bPct = b.yes_count / b.total;
-        const aDist = Math.abs(aPct - 0.5);
-        const bDist = Math.abs(bPct - 0.5);
-        if (aDist !== bDist) return aDist - bDist;
-        return b.total - a.total;
+        const aSpread = divisiveness(a);
+        const bSpread = divisiveness(b);
+        if (aSpread !== bSpread) return aSpread - bSpread;
+        if (b.total !== a.total) return b.total - a.total;
+        return a.title.localeCompare(b.title);
       });
     }
     case 'skipped':
@@ -35,12 +39,17 @@ function sortResults(data, sortBy) {
         return a.title.localeCompare(b.title);
       });
     case 'loved':
-    default:
-      return copy.sort((a, b) => {
+    default: {
+      const voted = copy.filter((r) => r.total > 0);
+      return voted.sort((a, b) => {
         if (b.yes_count !== a.yes_count) return b.yes_count - a.yes_count;
+        const aPct = a.yes_count / a.total;
+        const bPct = b.yes_count / b.total;
+        if (bPct !== aPct) return bPct - aPct;
         if (b.total !== a.total) return b.total - a.total;
         return a.title.localeCompare(b.title);
       });
+    }
   }
 }
 
@@ -78,10 +87,15 @@ export default function ResultsView({ active }) {
     return () => clearInterval(interval);
   }, [active, loadResults]);
 
-  const sorted = useMemo(() => {
-    const withVotes = sortResults(results, sortBy).filter((r) => r.total > 0);
-    return withVotes;
-  }, [results, sortBy]);
+  const sorted = useMemo(() => sortResults(results, sortBy), [results, sortBy]);
+
+  const divisiveNeedsSplit = useMemo(() => {
+    if (sortBy !== 'divisive') return false;
+    return (
+      sorted.length > 0 &&
+      !sorted.some((r) => r.yes_count > 0 && r.no_count > 0)
+    );
+  }, [sortBy, sorted]);
 
   const stats = useMemo(() => {
     const voted = results.filter((r) => r.total > 0);
@@ -113,6 +127,17 @@ export default function ResultsView({ active }) {
             {refreshing ? 'Refreshing…' : '↻ Refresh'}
           </button>
         </div>
+        {sortBy === 'skipped' && showList && (
+          <p className="text-[10px] text-[#6b7280] text-center">
+            Least-voted first — movies with 0 votes have not been swiped yet.
+          </p>
+        )}
+        {divisiveNeedsSplit && (
+          <p className="text-[10px] text-amber-400/90 text-center px-1">
+            No split opinions yet. Divisive needs both yes and no votes on the
+            same movie (try another browser or incognito).
+          </p>
+        )}
         {lastUpdated && (
           <p className="text-[10px] text-[#4b5563] text-center">
             Updated {lastUpdated.toLocaleTimeString()} · auto-refresh 15s
@@ -155,8 +180,11 @@ export default function ResultsView({ active }) {
             }`}
           >
             {sorted.map((item, index) => {
-              const yesPct = Math.round((item.yes_count / item.total) * 100);
-              const noPct = 100 - yesPct;
+              const hasVotes = item.total > 0;
+              const yesPct = hasVotes
+                ? Math.round((item.yes_count / item.total) * 100)
+                : 0;
+              const noPct = hasVotes ? 100 - yesPct : 0;
               const accent = GENRE_COLORS[item.genre] || '333333';
               const rank = index + 1;
               const rankClass =
@@ -206,21 +234,25 @@ export default function ResultsView({ active }) {
                       </h2>
                       <span
                         className={`text-sm font-bold shrink-0 tabular-nums ${
-                          yesPct >= 50 ? 'text-[#22c55e]' : 'text-[#9ca3af]'
+                          !hasVotes
+                            ? 'text-[#6b7280]'
+                            : yesPct >= 50
+                              ? 'text-[#22c55e]'
+                              : 'text-[#9ca3af]'
                         }`}
                       >
-                        {yesPct}% ✓
+                        {hasVotes ? `${yesPct}% ✓` : '—'}
                       </span>
                     </div>
                     <p className="text-[11px] text-[#6b7280] mb-2">{item.genre}</p>
                     <div className="h-2 rounded-full overflow-hidden flex bg-[#252525] mb-1.5 ring-1 ring-white/[0.04]">
-                      {yesPct > 0 && (
+                      {hasVotes && yesPct > 0 && (
                         <div
                           className="bg-[#22c55e] h-full transition-all duration-300"
                           style={{ width: `${yesPct}%` }}
                         />
                       )}
-                      {noPct > 0 && (
+                      {hasVotes && noPct > 0 && (
                         <div
                           className="bg-[#ef4444] h-full transition-all duration-300"
                           style={{ width: `${noPct}%` }}
@@ -228,8 +260,14 @@ export default function ResultsView({ active }) {
                       )}
                     </div>
                     <p className="text-[11px] text-[#6b7280]">
-                      {item.total} vote{item.total !== 1 ? 's' : ''} ·{' '}
-                      {item.yes_count} yes / {item.no_count} no
+                      {hasVotes ? (
+                        <>
+                          {item.total} vote{item.total !== 1 ? 's' : ''} ·{' '}
+                          {item.yes_count} yes / {item.no_count} no
+                        </>
+                      ) : (
+                        'Not voted yet'
+                      )}
                     </p>
                   </div>
                   </button>

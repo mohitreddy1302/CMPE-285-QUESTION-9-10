@@ -174,9 +174,9 @@ Base URL: `http://localhost:3001` (dev: client proxies `/api` → server).
 
 ## Brief AI usage reflection (required)
 
-AI (Cursor) helped scaffold the server, client, seed data, and docs. I reviewed and fixed React 18 compatibility, server-backed My Votes, vote-before-advance, HTTP tests, and the results detail modal.
+AI (Cursor) scaffolded the monorepo, SQLite API, React client, and seed data. I directed feature work, ran manual tests at **390×844**, and fixed issues AI missed: React 18 pin, TMDB posters, server-backed My Votes, vote-before-advance, HTTP integration tests, results detail modal, and mobile flex layout for swipe buttons.
 
-**Graders — full Section 6 write-up:** **[AI_NOTES.md](./AI_NOTES.md)** (required reflection with manual test steps).
+**Graders — full Section 6 write-up:** **[AI_NOTES.md](./AI_NOTES.md)** (workflow, pushback table, manual tests, lessons, integrity statement).
 
 ---
 

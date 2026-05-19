@@ -23,21 +23,26 @@ export default function Poster({
     size === 'thumb'
       ? { w: 120, h: 160 }
       : size === 'list'
-        ? { w: 80, h: 107 }
-        : { w: 400, h: 600 };
+        ? { w: 120, h: 180 }
+        : { w: 780, h: 1170 };
 
-  const src = resolvePosterUrl(item, dimensions.w, dimensions.h);
+  const src = resolvePosterUrl(
+    item,
+    dimensions.w,
+    dimensions.h,
+    size === 'list' ? 'list' : 'card'
+  );
   const initials = getInitials(title);
   const gradient = getGenreGradient(genre);
 
   if (failed) {
     return (
       <div
-        className={`flex flex-col items-center justify-center overflow-hidden ${className}`}
+        className={`poster-frame flex flex-col items-center justify-center overflow-hidden ${className}`}
         style={{ background: gradient }}
         aria-hidden
       >
-        <span className="text-3xl font-black text-white/95 tracking-tight drop-shadow-lg">
+        <span className="text-3xl font-black text-white/95 tracking-tight">
           {initials}
         </span>
         <span className="mt-2 text-[10px] uppercase tracking-widest text-white/60 font-semibold">
@@ -48,12 +53,12 @@ export default function Poster({
   }
 
   return (
-    <div className={className}>
+    <div className={`poster-frame ${className}`}>
       <img
         src={src}
         alt={title}
-        className={imgClassName}
-        loading="lazy"
+        className={`poster-img ${imgClassName}`}
+        loading={size === 'card' ? 'eager' : 'lazy'}
         decoding="async"
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}

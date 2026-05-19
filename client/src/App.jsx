@@ -26,7 +26,7 @@ export default function App() {
 
   return (
     <div className="h-full flex flex-col max-w-[430px] mx-auto app-shell">
-      <header className="shrink-0 px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 border-b border-white/[0.06] bg-[#0a0a0a]/80 backdrop-blur-md">
+      <header className="shrink-0 px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 border-b border-[#2a2a2a] bg-[#0a0a0a]">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#4ade80] via-[#22c55e] to-[#15803d] flex items-center justify-center text-xl shadow-lg shadow-[#22c55e]/25 shrink-0 ring-1 ring-white/10">
             🍿
@@ -54,7 +54,7 @@ export default function App() {
         )}
       </main>
 
-      <nav className="shrink-0 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 border-t border-white/[0.06] bg-[#0a0a0a]/90 backdrop-blur-md">
+      <nav className="shrink-0 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 border-t border-[#2a2a2a] bg-[#0a0a0a]">
         <div className="flex gap-1 p-1 rounded-2xl bg-[#111111] border border-[#2a2a2a]">
           {TABS.map((t) => {
             const active = tab === t.id;

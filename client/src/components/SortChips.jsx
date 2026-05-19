@@ -3,9 +3,9 @@ const OPTIONS = [
   {
     value: 'divisive',
     label: 'Divisive',
-    hint: 'Closest to 50/50 yes/no split',
+    hint: 'Smallest |yes − no| (closest to 50/50)',
   },
-  { value: 'skipped', label: 'Skipped', hint: 'Fewest total votes' },
+  { value: 'skipped', label: 'Skipped', hint: 'Lowest total votes (0 = not voted yet)' },
 ];
 
 export default function SortChips({ value, onChange }) {
